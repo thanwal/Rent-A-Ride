@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rent-A-Ride | Campus Map Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+  <!-- Full-Screen Dark Campus Map -->
+  <div id="map"></div>
+
+  <!-- Top-Left System Name Pill -->
+  <header class="top-left-brand">
+    <span class="brand-dot"></span>
+    <span class="brand-name">Rent-A-<span>Ride</span></span>
+    <span class="brand-divider"></span>
+    <span class="brand-campus">MNIT Campus &bull; &#8377;20 1st hr, &#8377;10/hr after</span>
+  </header>
+
+  <!-- Left-to-Right Slide-Out Cycle Stand Menu -->
+  <aside id="stand-drawer" class="stand-drawer" aria-label="Cycle Stand Details">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-tag" id="drawer-stand-id">Stand #--</div>
+        <h2 class="drawer-title" id="drawer-stand-name">Select a Stand</h2>
+        <p class="drawer-sub" id="drawer-stand-cap">0 / 0 cycles available</p>
+      </div>
+      <button class="close-drawer-btn" type="button" onclick="closeStandDrawer()" title="Close stand menu" aria-label="Close stand menu">&#10005;</button>
+    </div>
+    <div class="drawer-body" id="drawer-cycles">
+      <div class="empty-state">Click any stand marker on the MNIT map to view available cycles.</div>
+    </div>
+  </aside>
+
+  <!-- Right-Side Strip Menu & Gemini-Style Expandable Profile Drawer -->
+  <aside id="profile-rail" class="profile-rail" aria-label="Profile & Account Sidebar">
+    <div class="rail-top">
+      <button class="profile-logo-btn" type="button" onclick="toggleProfileRail()" title="Open Account & Menu" aria-label="Toggle Profile Menu">
+        <span id="rail-avatar-initials">UA</span>
+        <span class="status-dot"></span>
+      </button>
+      <div class="rail-user-info">
+        <div class="rail-fullname" id="rail-user-fullname">Student Name</div>
+        <div class="rail-username" id="rail-user-username">@username</div>
+      </div>
+      <button class="rail-collapse-btn" type="button" onclick="toggleProfileRail(false)" title="Collapse menu" aria-label="Collapse menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <!-- Collapsed Vertical Strip Icons -->
+    <div class="strip-icons">
+      <button class="strip-icon-btn" type="button" onclick="openProfileSection()" title="Profile Details">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+
+      <button class="strip-icon-btn" type="button" onclick="toggleProfileRail(true)" title="Campus Wallet">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span class="strip-mini-tag" id="strip-wallet-tag">&#8377;0</span>
+      </button>
+
+      <button class="strip-icon-btn" type="button" onclick="window.location.href='/provider'" title="Provider Hub (Cycles & Earnings)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+      </button>
+
+      <button class="strip-icon-btn" type="button" onclick="openHistorySection()" title="My Ride History">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </button>
+    </div>
+
+    <!-- Expanded Gemini-Style Drawer Content -->
+    <div class="gemini-drawer-body" id="gemini-drawer-body">
+
+      <!-- 1. TOP SECTION: PROFILE DETAILS & EDIT FORM -->
+      <div class="gem-section-head">
+        <span class="gem-section-label">Profile Details</span>
+        <button id="btn-edit-profile" class="btn-edit-pill" type="button" onclick="toggleEditProfile()">
+          Edit Details
+        </button>
+      </div>
+
+      <div id="profile-meta-list" class="profile-meta-list">
+        <div class="meta-row"><span>Full Name</span><span id="det-fullname">Not set</span></div>
+        <div class="meta-row"><span>Username</span><span id="det-username" class="mono-tag">-</span></div>
+        <div class="meta-row"><span>Mobile</span><span id="det-mobile">Not set</span></div>
+        <div class="meta-row"><span>MNIT Email</span><span id="det-email">-</span></div>
+        <div class="meta-row"><span>Account ID</span><span id="det-id">-</span></div>
+        <div class="meta-row"><span>Lent Cycles</span><span id="det-cycles">0 registered</span></div>
+        <div class="meta-row"><span>Total Earnings</span><span id="det-earnings">&#8377;0.00</span></div>
+      </div>
+
+      <form id="profile-edit-form" class="profile-edit-card hidden" onsubmit="saveProfileDetails(event)">
+        <div class="edit-field">
+          <label for="edit-fullname">Full Name</label>
+          <input id="edit-fullname" type="text" placeholder="Enter your full name" maxlength="50" required>
+        </div>
+        <div class="edit-field">
+          <label for="edit-username">Username (Fixed from MNIT ID)</label>
+          <input id="edit-username" type="text" disabled>
+        </div>
+        <div class="edit-field">
+          <label for="edit-mobile">Mobile Number</label>
+          <input id="edit-mobile" type="tel" inputmode="numeric" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required>
+        </div>
+        <div class="edit-actions">
+          <button class="btn-save-profile" type="submit">Save Details</button>
+          <button class="btn-cancel-profile" type="button" onclick="toggleEditProfile(false)">Cancel</button>
+        </div>
+      </form>
+
+      <!-- 2. WALLET & BALANCE -->
+      <div class="gem-section-label">Wallet &amp; Balance</div>
+      <div class="gem-card">
+        <div class="wallet-top-row">
+          <span class="wallet-amt-big">&#8377;<span id="menu-wallet">0.00</span></span>
+          <span class="wallet-pill-status" id="wallet-status-badge">Ready to Ride</span>
+        </div>
+        <div class="wallet-hint">&#8377;20.00 for 1st hour &bull; &#8377;10.00/hr after</div>
+        <div class="recharge-row">
+          <input id="recharge-amt" type="number" min="1" placeholder="Amount (&#8377;)">
+          <button class="btn-add-money" type="button" onclick="handleRecharge()">+ Add</button>
+        </div>
+        <div class="quick-pills">
+          <button class="pill-amt" type="button" onclick="quickFill(50)">+&#8377;50</button>
+          <button class="pill-amt" type="button" onclick="quickFill(100)">+&#8377;100</button>
+          <button class="pill-amt" type="button" onclick="quickFill(200)">+&#8377;200</button>
+        </div>
+      </div>
+
+      <!-- 3. PROVIDER HUB -->
+      <div class="gem-section-label">Provider Hub</div>
+      <button class="gem-item highlight" type="button" onclick="window.location.href='/provider'">
+        <div class="gem-item-icon accent-text">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+        </div>
+        <div class="gem-item-text">
+          <div class="gem-item-title" id="provider-row-title">Become Provider</div>
+          <div class="gem-item-sub" id="provider-row-sub">Check cycle state, rides &amp; 80% earnings &rarr;</div>
+        </div>
+      </button>
+
+      <!-- 4. MY RIDES HISTORY -->
+      <div class="gem-section-head" id="history-anchor">
+        <span class="gem-section-label">My Rides History</span>
+        <button class="btn-edit-pill" type="button" onclick="loadRideHistory()">Refresh</button>
+      </div>
+      <div id="ride-history-list" class="history-list">
+        <div class="history-empty">No rides taken yet.</div>
+      </div>
+
+    </div>
+
+    <!-- Pinned Bottom Log Out Button -->
+    <div class="rail-bottom">
+      <button class="rail-logout-btn" type="button" onclick="handleLogout()" title="Log Out">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span class="rail-logout-label">Log Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Active Ride Bar with Live Fare & Damage Report -->
+  <div id="active-ride-dock" class="active-ride-dock hidden">
+    <div class="ride-timer-box">
+      <div class="ride-label">Active Ride &bull; Cycle #<span id="ride-cycle-id">-</span></div>
+      <div class="ride-clock" id="ride-timer">00:00:00</div>
+      <div class="ride-fare-est">Est. Fare: <strong id="ride-fare-live">&#8377;20.00</strong></div>
+    </div>
+
+    <div class="ride-controls-col">
+      <div class="ride-controls-row">
+        <div>
+          <div class="dropoff-label">Drop-off Stand</div>
+          <select id="dropoff-select"></select>
+        </div>
+
+        <label class="damage-toggle" title="Flag this cycle for maintenance upon return">
+          <input id="damage-check" type="checkbox" onchange="toggleDamageNote()">
+          <span>Report Damage</span>
+        </label>
+
+        <button id="btn-return" class="return-btn" type="button" onclick="handleReturnCycle()">Return Cycle</button>
+      </div>
+
+      <input id="damage-note" class="damage-note-input hidden" type="text" maxlength="160" placeholder="Describe issue (e.g., flat front tire, loose chain, brake issue)">
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='leaflet/leaflet.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

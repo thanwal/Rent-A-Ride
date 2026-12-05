@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rent-A-Ride | MNIT Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Rent-A-<span>Ride</span></span>
+      <span class="admin-badge">Admin Control Center</span>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn-ghost" type="button" onclick="loadAdminOverview()">Refresh Data</button>
+      <button class="logout-btn" type="button" onclick="handleAdminLogout()">Log Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Campus Stands</span>
+        <div class="kpi-value" id="kpi-stands">0</div>
+        <span class="kpi-foot" id="kpi-slots">0 / 0 total dock slots used</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Registered Students</span>
+        <div class="kpi-value" id="kpi-users">0</div>
+        <span class="kpi-foot" id="kpi-blocked">0 blocked accounts</span>
+      </div>
+      <div class="kpi-card warn">
+        <span class="kpi-label">Maintenance Queue</span>
+        <div class="kpi-value" id="kpi-maint">0</div>
+        <span class="kpi-foot" id="kpi-fleet">0 total cycles on network</span>
+      </div>
+    </section>
+
+    <!-- Row 1: Campus Stands + Add New Stand & Deploy Campus Cycle -->
+    <section class="grid-two">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Campus Cycle Stands</h3>
+            <p>Live inventory levels and GPS coordinates across MNIT</p>
+          </div>
+        </div>
+        <div id="stands-list" class="stack-list">
+          <div class="empty-box">Loading stands...</div>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <!-- Add Stand Form -->
+        <form class="panel" onsubmit="handleCreateStand(event)">
+          <h3>Add New Cycle Stand</h3>
+          <p class="form-sub">Create a new fixed docking location on the MNIT map.</p>
+
+          <div class="field">
+            <label for="st-name">Location Name *</label>
+            <input id="st-name" type="text" placeholder="e.g., VLTC Block or Aurobindo Hostel" required>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="st-cap">Max Capacity *</label>
+              <input id="st-cap" type="number" min="1" max="100" value="15" required>
+            </div>
+            <div class="field">
+              <label for="st-lat">Latitude *</label>
+              <input id="st-lat" type="number" step="any" placeholder="26.8625" required>
+            </div>
+            <div class="field">
+              <label for="st-lng">Longitude *</label>
+              <input id="st-lng" type="number" step="any" placeholder="75.8112" required>
+            </div>
+          </div>
+
+          <button id="btn-add-stand" class="btn-sky" type="submit">+ Add Campus Stand</button>
+        </form>
+
+        <!-- Deploy Institute Cycle Form -->
+        <form class="panel" onsubmit="handleDeployCycle(event)">
+          <h3>Deploy Institute Cycle</h3>
+          <p class="form-sub">Add an MNIT-owned cycle directly to an available stand dock.</p>
+
+          <div class="field">
+            <label for="cy-stand">Target Stand *</label>
+            <select id="cy-stand" required></select>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field">
+              <label for="cy-model">Cycle Model</label>
+              <input id="cy-model" type="text" placeholder="MNIT Fleet 26T" value="MNIT Fleet 26T">
+            </div>
+            <div class="field">
+              <label for="cy-tag">Asset Tag</label>
+              <input id="cy-tag" type="text" placeholder="MNIT-INS-01">
+            </div>
+          </div>
+
+          <button id="btn-add-cycle" class="btn-amber" type="submit">+ Deploy Campus Cycle</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Row 2: Maintenance & Fleet Inspection -->
+    <section class="panel section-gap">
+      <div class="panel-head">
+        <div>
+          <h3>Maintenance Queue &amp; Fleet Status</h3>
+          <p>Inspect damaged cycles reported by renters and restore them after servicing</p>
+        </div>
+      </div>
+      <div id="cycles-admin-list" class="stack-list">
+        <div class="empty-box">Loading fleet...</div>
+      </div>
+    </section>
+
+    <!-- Row 3: Student Account Governance -->
+    <section class="panel section-gap">
+      <div class="panel-head">
+        <div>
+          <h3>Student Directory &amp; Access Control</h3>
+          <p>Monitor student wallet balances, lent cycles, and block/unblock privileges</p>
+        </div>
+        <input id="user-search" class="search-input" type="search" placeholder="Filter by email or name..." oninput="renderUsersTable()">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student</th>
+              <th>Mobile</th>
+              <th>Wallet</th>
+              <th>Earnings</th>
+              <th>Cycles</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="8" class="empty-cell">Loading students...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

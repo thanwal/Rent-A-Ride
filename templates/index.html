@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rent-A-Ride | MNIT Campus Cycle Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+
+  <main class="shell">
+    <!-- Left Branding Showcase -->
+    <section class="hero">
+      <div>
+        <div class="badge-pill">MNIT JAIPUR CAMPUS MOBILITY</div>
+        <h1 class="brand-title">Rent-A-<span>Ride</span></h1>
+        <p class="brand-sub">
+          Peer-to-peer and campus cycle sharing built exclusively for MNIT students. Pick up from any fixed stand, ride across campus, and drop off in seconds.
+        </p>
+
+        <div class="features">
+          <div class="feat">
+            <div class="feat-icon">01</div>
+            <div>
+              <h4>Verified @mnit.ac.in Access</h4>
+              <p>OTP-verified student accounts with instant digital wallet rides.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">02</div>
+            <div>
+              <h4>Live Stand Map</h4>
+              <p>Real-time cycle availability across Hostels, Main Gate, VLTC, and Library.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">03</div>
+            <div>
+              <h4>Lend &amp; Earn 80%</h4>
+              <p>List your personal cycle at any stand and earn 80% of every rental fare.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="campus-foot">
+        Malaviya National Institute of Technology &bull; Fixed-Stand Cycle Network
+      </div>
+    </section>
+
+    <!-- Right Authentication Panel -->
+    <section class="auth-box">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="login" type="button">Student Login</button>
+        <button class="tab" data-tab="register" type="button">Register</button>
+        <button class="tab" data-tab="admin" type="button">Admin</button>
+      </div>
+
+      <!-- 1. Student Login & Forgot Password Form -->
+      <div id="panel-login">
+        <form id="login-form" onsubmit="handleStudentLogin(event)">
+          <div class="form-head">
+            <h2>Welcome back</h2>
+            <p>Sign in with your MNIT student credentials.</p>
+          </div>
+          <div class="field">
+            <label for="l-email">MNIT Email</label>
+            <input id="l-email" type="email" placeholder="2023uar1234@mnit.ac.in" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="l-pass">Password</label>
+            <input id="l-pass" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          </div>
+          <button id="btn-login" class="btn" type="submit">Log In to Rent-A-Ride</button>
+          <button class="btn btn-outline" type="button" onclick="toggleForgotView(true)">Forgot Password?</button>
+        </form>
+
+        <!-- Forgot Password Step 1: Send Reset OTP -->
+        <form id="forgot-step1" class="hidden" onsubmit="handleForgotOtp(event)">
+          <div class="form-head">
+            <h2>Reset password</h2>
+            <p>We will send a 6-digit reset OTP to your MNIT email.</p>
+          </div>
+          <div class="field">
+            <label for="f-email">MNIT Email</label>
+            <input id="f-email" type="email" placeholder="2023uar1234@mnit.ac.in" required>
+          </div>
+          <button id="btn-forgot-otp" class="btn" type="submit">Send Reset OTP</button>
+          <button class="btn btn-outline" type="button" onclick="toggleForgotView(false)">Back to Login</button>
+        </form>
+
+        <!-- Forgot Password Step 2: Verify OTP & Set New Password -->
+        <form id="forgot-step2" class="hidden" onsubmit="handleResetPassword(event)">
+          <div class="form-head">
+            <h2>Set new password</h2>
+            <p>Enter the 6-digit OTP and your new password.</p>
+          </div>
+          <div class="field">
+            <label for="f-otp">6-Digit Reset OTP</label>
+            <input id="f-otp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required>
+          </div>
+          <div class="field">
+            <label for="f-pass">New Password (min 6 chars)</label>
+            <input id="f-pass" type="password" minlength="6" placeholder="Choose a new password" autocomplete="new-password" required>
+          </div>
+          <button id="btn-reset-pass" class="btn" type="submit">Update Password</button>
+          <button class="btn btn-outline" type="button" onclick="toggleForgotView(false)">Back to Login</button>
+        </form>
+      </div>
+
+      <!-- 2. Student Registration Form -->
+      <div id="panel-register" class="hidden">
+        <div class="form-head">
+          <h2>Create student account</h2>
+          <p>Verify your official @mnit.ac.in email to get started.</p>
+        </div>
+
+        <form id="reg-step1" onsubmit="handleRequestOtp(event)">
+          <div class="field">
+            <label for="r-email">MNIT Email Address</label>
+            <input id="r-email" type="email" placeholder="2023uar1234@mnit.ac.in" required>
+          </div>
+          <button id="btn-otp" class="btn" type="submit">Send Verification OTP</button>
+        </form>
+
+        <form id="reg-step2" class="hidden" onsubmit="handleRegister(event)">
+          <div class="otp-note" id="otp-banner">
+            6-digit OTP sent! Check your email or the Flask server console.
+          </div>
+          <div class="field">
+            <label for="r-otp">6-Digit OTP</label>
+            <input id="r-otp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required>
+          </div>
+          <div class="field">
+            <label for="r-pass">Create Password (min 6 chars)</label>
+            <input id="r-pass" type="password" minlength="6" placeholder="Choose a strong password" autocomplete="new-password" required>
+          </div>
+          <button id="btn-register" class="btn" type="submit">Complete Registration</button>
+          <button class="btn btn-outline" type="button" onclick="resetRegisterStep()">Use a different email</button>
+        </form>
+      </div>
+
+      <!-- 3. Admin Login Form -->
+      <form id="panel-admin" class="hidden" onsubmit="handleAdminLogin(event)">
+        <div class="form-head">
+          <h2>Admin Portal</h2>
+          <p>Manage MNIT cycle stands and student accounts.</p>
+        </div>
+        <div class="field">
+          <label for="a-email">Admin Email</label>
+          <input id="a-email" type="email" placeholder="admin@mnit.ac.in" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="a-pass">Admin Password</label>
+          <input id="a-pass" type="password" placeholder="Enter admin password" autocomplete="current-password" required>
+        </div>
+        <button id="btn-admin" class="btn btn-admin" type="submit">Access Admin Dashboard</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>
