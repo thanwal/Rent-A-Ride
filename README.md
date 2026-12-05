@@ -1,4 +1,4 @@
-# 🚲 Rent-A-Ride — Campus Cycle Rental & P2P Sharing Platform
+# Rent-A-Ride — Campus Cycle Rental & P2P Sharing Platform
 
 **Rent-A-Ride** is a full-stack, object-oriented campus mobility and peer-to-peer (P2P) bicycle sharing web application built for **MNIT Jaipur**. Students can locate available cycles across campus stands on an interactive live map, unlock rides via a digital wallet, or list their own bicycles to earn passive income.
 
